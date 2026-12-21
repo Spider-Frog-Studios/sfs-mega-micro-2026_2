@@ -10,23 +10,26 @@ namespace SpiderFrogStudios_2
         [SerializeField] private Image cheeseImage;
         [SerializeField] private Image cheeseGraterNoCheese;
         [SerializeField] private Image cheeseGraterCheese;
+        [SerializeField] private Image ratHand;
         [SerializeField] private Animator WKeyAnimator;
         [SerializeField] private Animator SKeyAnimator;
         [SerializeField] private Animator WKeyPressedAnimator;
         [SerializeField] private Animator SKeyPressedAnimator;
         [SerializeField] private ParticleSystem cheeseParticles;
+        [SerializeField] private AudioClip winSound;
         private float cheeseFillAmount = 1f;
         public AnimationCurve GrateCountNeeded;
         private int grateCount;
         private float grateFillSubtraction;
         private bool isLastKeyW;
         private bool isFirstKeyPressed = false;
-        private float cheeseGraterCheeseOp = 0f;
+        private float cheeseGraterCheeseOp = 1f;
         private float cheeseGraterNoCheeseOp = 1f;
+        private AudioSource audioSource;
 
         void Start()
         {
-            SetOpacity(cheeseGraterCheese, 0f);
+            // SetOpacity(cheeseGraterCheese, 0f);
             WKeyAnimator.Play("WKeyAnimator", 0, 0f);
             SKeyAnimator.Play("SKeyAnimator", 0, 0f);
             cheeseImage.type = Image.Type.Filled;
@@ -36,12 +39,18 @@ namespace SpiderFrogStudios_2
             float difficulty = Managers.MinigamesManager.GetCurrentMinigameDifficulty();
             grateCount = Mathf.CeilToInt(GrateCountNeeded.Evaluate(difficulty));
             grateFillSubtraction = 1f / grateCount;
+            audioSource = Managers.AudioManager.CreateAudioSource();
         }
 
         void Update()
         {
             if (cheeseFillAmount <= 0)
             {
+                if (audioSource != null && winSound != null)
+                {
+                    audioSource.PlayOneShot(winSound);
+                }
+
                 Managers.MinigamesManager.DeclareCurrentMinigameWon();
                 Managers.MinigamesManager.EndCurrentMinigame(1f);
                 this.enabled = false;
@@ -54,10 +63,11 @@ namespace SpiderFrogStudios_2
                     WKeyPressedAnimator.Play("WKeyPressed", 0, 0f);
                     isFirstKeyPressed = true;
                     isLastKeyW = true;
+                    ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
-                    cheeseGraterCheeseOp += grateFillSubtraction;
-                    SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    // cheeseGraterCheeseOp += grateFillSubtraction;
+                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -68,10 +78,11 @@ namespace SpiderFrogStudios_2
                     SKeyPressedAnimator.Play("SKeyPressed", 0, 0f);
                     isFirstKeyPressed = true;
                     isLastKeyW = false;
+                    ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
-                    cheeseGraterCheeseOp += grateFillSubtraction;
-                    SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    // cheeseGraterCheeseOp += grateFillSubtraction;
+                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -86,8 +97,9 @@ namespace SpiderFrogStudios_2
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
                     isLastKeyW = true;
-                    cheeseGraterCheeseOp += grateFillSubtraction;
-                    SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
+                    // cheeseGraterCheeseOp += grateFillSubtraction;
+                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -102,8 +114,9 @@ namespace SpiderFrogStudios_2
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
                     isLastKeyW = false;
-                    cheeseGraterCheeseOp += grateFillSubtraction;
-                    SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
+                    // cheeseGraterCheeseOp += grateFillSubtraction;
+                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -131,7 +144,7 @@ namespace SpiderFrogStudios_2
                 var particle = new ParticleSystem.EmitParams();
 
                 particle.position = cheeseParticles.transform.position
-                                    + new Vector3(0f, Random.Range(-2f, 2f), 0f);
+                                    + new Vector3(0f, Random.Range(-1.5f, 1.5f), 0f);
 
                 particle.velocity = new Vector3(
                     Random.Range(1f, 3f),
