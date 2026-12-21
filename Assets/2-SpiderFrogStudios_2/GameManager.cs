@@ -17,19 +17,20 @@ namespace SpiderFrogStudios_2
         [SerializeField] private Animator SKeyPressedAnimator;
         [SerializeField] private ParticleSystem cheeseParticles;
         [SerializeField] private AudioClip winSound;
+        [SerializeField] private Image cheesePlate;
         private float cheeseFillAmount = 1f;
         public AnimationCurve GrateCountNeeded;
         private int grateCount;
         private float grateFillSubtraction;
         private bool isLastKeyW;
         private bool isFirstKeyPressed = false;
-        private float cheeseGraterCheeseOp = 1f;
+        private float cheeseGraterCheeseOp = 0f;
         private float cheeseGraterNoCheeseOp = 1f;
         private AudioSource audioSource;
 
-        void Start()
+        IEnumerator Start()
         {
-            // SetOpacity(cheeseGraterCheese, 0f);
+            SetOpacity(cheesePlate, 0f);
             WKeyAnimator.Play("WKeyAnimator", 0, 0f);
             SKeyAnimator.Play("SKeyAnimator", 0, 0f);
             cheeseImage.type = Image.Type.Filled;
@@ -40,6 +41,11 @@ namespace SpiderFrogStudios_2
             grateCount = Mathf.CeilToInt(GrateCountNeeded.Evaluate(difficulty));
             grateFillSubtraction = 1f / grateCount;
             audioSource = Managers.AudioManager.CreateAudioSource();
+            
+            yield return new WaitForSeconds(0.2f);
+
+            WKeyAnimator.Play("WKey", 0, 0f);
+            SKeyAnimator.Play("SKey", 0, 0f);
         }
 
         void Update()
@@ -66,8 +72,8 @@ namespace SpiderFrogStudios_2
                     ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
-                    // cheeseGraterCheeseOp += grateFillSubtraction;
-                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    cheeseGraterCheeseOp += grateFillSubtraction;
+                    SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -81,8 +87,8 @@ namespace SpiderFrogStudios_2
                     ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
                     cheeseFillAmount -= grateFillSubtraction;
                     SetHorizontalCrop(cheeseFillAmount);
-                    // cheeseGraterCheeseOp += grateFillSubtraction;
-                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    cheeseGraterCheeseOp += grateFillSubtraction;
+                    SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -98,8 +104,8 @@ namespace SpiderFrogStudios_2
                     SetHorizontalCrop(cheeseFillAmount);
                     isLastKeyW = true;
                     ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
-                    // cheeseGraterCheeseOp += grateFillSubtraction;
-                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    cheeseGraterCheeseOp += grateFillSubtraction;
+                    SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
@@ -115,8 +121,8 @@ namespace SpiderFrogStudios_2
                     SetHorizontalCrop(cheeseFillAmount);
                     isLastKeyW = false;
                     ratHand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isLastKeyW ? 10f : -10f);
-                    // cheeseGraterCheeseOp += grateFillSubtraction;
-                    // SetOpacity(cheeseGraterCheese, cheeseGraterCheeseOp);
+                    cheeseGraterCheeseOp += grateFillSubtraction;
+                    SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
                     ExplodeCheese();
