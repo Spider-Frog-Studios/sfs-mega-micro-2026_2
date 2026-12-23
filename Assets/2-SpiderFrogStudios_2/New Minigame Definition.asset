@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameDefinition
   sceneName: 2-SpiderFrogStudios_2
   gameTime: 15000
-  instruction: Grate the cheese!
-  title: Grate cheese
+  instruction: GRATE THE CHEESE!
+  title: Grate Minigame
   creditsText: 'Emprid - programming
 
-    Edenza - art'
-  minigameScreenshot: {fileID: 0}
+    Edenza - art
+
+    Frogwizard - sound deaign'
+  minigameScreenshot: {fileID: 21300000, guid: 611b3705106a940029fb38533d1c0281, type: 3}
