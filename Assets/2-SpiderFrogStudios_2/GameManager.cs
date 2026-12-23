@@ -11,12 +11,16 @@ namespace SpiderFrogStudios_2
         [SerializeField] private Image cheeseGraterNoCheese;
         [SerializeField] private Image cheeseGraterCheese;
         [SerializeField] private Image ratHand;
+        [SerializeField] private Image winningEndScreen;
         [SerializeField] private Animator WKeyAnimator;
         [SerializeField] private Animator SKeyAnimator;
         [SerializeField] private Animator WKeyPressedAnimator;
         [SerializeField] private Animator SKeyPressedAnimator;
         [SerializeField] private ParticleSystem cheeseParticles;
         [SerializeField] private AudioClip winSound;
+        [SerializeField] private AudioClip backgroundTrack;
+        [SerializeField] private AudioClip grateAndScreams;
+        [SerializeField] private AudioClip grateClip;
         [SerializeField] private Image cheesePlate;
         private float cheeseFillAmount = 1f;
         public AnimationCurve GrateCountNeeded;
@@ -27,9 +31,14 @@ namespace SpiderFrogStudios_2
         private float cheeseGraterCheeseOp = 0f;
         private float cheeseGraterNoCheeseOp = 1f;
         private AudioSource audioSource;
+        private AudioSource grateSource;
+        private AudioSource screamSource;
+        private double grateStopTime;
+        private bool grateWindowOpen;
 
         IEnumerator Start()
         {
+            SetOpacity(winningEndScreen, 0f);
             SetOpacity(cheesePlate, 0f);
             WKeyAnimator.Play("WKeyAnimator", 0, 0f);
             SKeyAnimator.Play("SKeyAnimator", 0, 0f);
@@ -41,11 +50,33 @@ namespace SpiderFrogStudios_2
             grateCount = Mathf.CeilToInt(GrateCountNeeded.Evaluate(difficulty));
             grateFillSubtraction = 1f / grateCount;
             audioSource = Managers.AudioManager.CreateAudioSource();
+            if (grateAndScreams != null)
+            {
+                screamSource = Managers.AudioManager.CreateAudioSource();
+                if (screamSource != null)
+                {
+                    screamSource.clip = grateAndScreams;
+                    screamSource.volume = 0f;
+                    screamSource.Play();
+                }
+            }
+
+            if (grateClip != null)
+            {
+                grateSource = Managers.AudioManager.CreateAudioSource();
+                if (grateSource != null)
+                {
+                    grateSource.clip = grateClip;
+                    grateSource.loop = true;
+                }
+            }
             
             yield return new WaitForSeconds(0.2f);
 
             WKeyAnimator.Play("WKey", 0, 0f);
             SKeyAnimator.Play("SKey", 0, 0f);
+            if (audioSource != null && backgroundTrack != null)
+                audioSource.PlayOneShot(backgroundTrack);
         }
 
         void Update()
@@ -57,9 +88,14 @@ namespace SpiderFrogStudios_2
                     audioSource.PlayOneShot(winSound);
                 }
 
+                if (cheeseParticles != null)
+                    cheeseParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+                SetOpacity(winningEndScreen, 1f);
                 Managers.MinigamesManager.DeclareCurrentMinigameWon();
-                Managers.MinigamesManager.EndCurrentMinigame(1f);
+                Managers.MinigamesManager.EndCurrentMinigame(3f);
                 this.enabled = false;
+                return;
             }
 
             if (!isFirstKeyPressed)
@@ -76,7 +112,7 @@ namespace SpiderFrogStudios_2
                     SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
-                    ExplodeCheese();
+                    PlayGrateEffects();
                 }
                 
                 if (Input.GetKeyDown(KeyCode.S))
@@ -91,7 +127,7 @@ namespace SpiderFrogStudios_2
                     SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
-                    ExplodeCheese();
+                    PlayGrateEffects();
                 }
             }
             
@@ -108,7 +144,7 @@ namespace SpiderFrogStudios_2
                     SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
-                    ExplodeCheese();
+                    PlayGrateEffects();
                 }
             }
 
@@ -125,7 +161,7 @@ namespace SpiderFrogStudios_2
                     SetOpacity(cheesePlate, cheeseGraterCheeseOp);
                     cheeseGraterNoCheeseOp -= grateFillSubtraction;
                     SetOpacity(cheeseGraterNoCheese, cheeseGraterNoCheeseOp);
-                    ExplodeCheese();
+                    PlayGrateEffects();
                 }
             }
 
@@ -143,6 +179,43 @@ namespace SpiderFrogStudios_2
             image.color = color;
         }
         
+        private void PlayGrateEffects()
+        {
+            ExplodeCheese();
+            grateStopTime = AudioSettings.dspTime + 0.3;
+            if (screamSource != null)
+                screamSource.volume = Mathf.Clamp01(cheeseGraterNoCheeseOp);
+
+            if (grateWindowOpen)
+                return;
+
+            grateWindowOpen = true;
+            if (grateSource != null)
+                grateSource.Play();
+            StartCoroutine(StopGratingAfterInput());
+        }
+
+        private IEnumerator StopGratingAfterInput()
+        {
+            while (AudioSettings.dspTime < grateStopTime)
+                yield return null;
+
+            // Silence the scream without resetting its playback position.
+            if (screamSource != null)
+                screamSource.volume = 0f;
+            if (grateSource != null)
+                grateSource.Stop();
+            grateWindowOpen = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (screamSource != null)
+                screamSource.Stop();
+            if (grateSource != null)
+                grateSource.Stop();
+        }
+
         public void ExplodeCheese()
         {
             for (int i = 0; i < 3; i++)
